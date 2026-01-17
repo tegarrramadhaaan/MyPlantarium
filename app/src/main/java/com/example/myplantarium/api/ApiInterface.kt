@@ -1,7 +1,9 @@
 package com.example.myplantarium.api
 
+import android.os.Parcelable
 import com.example.myplantarium.model.Tanaman
 import com.google.gson.annotations.SerializedName
+import kotlinx.parcelize.Parcelize
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -51,4 +53,5 @@ data class CheckoutRequest(
     @SerializedName("shipping_address") val shippingAddress: String
 )
 
-data class CartItem(@SerializedName("id_tanaman") val idTanaman: Int, val quantity: Int)
+@Parcelize
+data class CartItem(@SerializedName("id_tanaman") val idTanaman: Int, val quantity: Int) : Parcelable

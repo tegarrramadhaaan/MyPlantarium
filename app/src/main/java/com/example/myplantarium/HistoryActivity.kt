@@ -1,68 +1,86 @@
 package com.example.myplantarium
 
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.Toast
-import androidx.recyclerview.widget.GridLayoutManager
+import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.myplantarium.api.ApiClient
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
-class HistoryActivity : BaseActivity() {
+class HistoryActivity : AppCompatActivity() {
+
+    private lateinit var rvHistory: RecyclerView
+    private lateinit var progressBar: ProgressBar
+    private val db = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_history)
 
-        // Check login status
-        val sharedPreferences = getSharedPreferences("login_prefs", Context.MODE_PRIVATE)
-        val isLoggedIn = sharedPreferences.getBoolean("isLoggedIn", false)
-        val userId = sharedPreferences.getInt("user_id", -1)
-
-        if (!isLoggedIn || userId == -1) {
-            val intent = Intent(this, LoginActivity::class.java)
-            startActivity(intent)
+        val currentUser = auth.currentUser
+        if (currentUser == null) {
+            startActivity(Intent(this, MainActivity::class.java))
             finish()
             return
         }
 
-        setContentView(R.layout.activity_history)
+        val userId = currentUser.uid
+        Log.d("HistoryActivity", "User Login ID: $userId")
 
-        val rvHistory = findViewById<RecyclerView>(R.id.rv_history)
-        val progressBar = findViewById<ProgressBar>(R.id.progressBar)
+        rvHistory = findViewById(R.id.rv_history)
+        progressBar = findViewById(R.id.progressBar)
+        rvHistory.layoutManager = LinearLayoutManager(this)
 
-        // REQ-Portability: Use GridLayout for tablets, LinearLayout for phones
-        val screenWidthDp = resources.configuration.screenWidthDp
-        if (screenWidthDp >= 600) { // A common breakpoint for tablets
-            rvHistory.layoutManager = GridLayoutManager(this, 2)
-        } else {
-            rvHistory.layoutManager = LinearLayoutManager(this)
-        }
+        fetchHistoryData(userId)
+    }
 
-        // Fetch history data
-        CoroutineScope(Dispatchers.IO).launch {
-            withContext(Dispatchers.Main) {
-                progressBar.visibility = View.VISIBLE
-            }
-            try {
-                val history = ApiClient.apiService.getHistory(userId)
-                withContext(Dispatchers.Main) {
-                    progressBar.visibility = View.GONE
-                    val adapter = HistoryAdapter(history)
-                    rvHistory.adapter = adapter
+    private fun fetchHistoryData(userId: String) {
+        progressBar.visibility = View.VISIBLE
+
+        db.collection("orders")
+            .whereEqualTo("userId", userId)
+            .get()
+            .addOnSuccessListener { documents ->
+                progressBar.visibility = View.GONE
+                val transactionList = ArrayList<Transaction>()
+
+                for (document in documents) {
+                    try {
+                        // Membaca data secara manual untuk menghindari error tipe data angka (Long vs Double)
+                        val transaction = Transaction(
+                            orderId = document.id,
+                            userId = document.getString("userId") ?: "",
+                            plantName = document.getString("plantName") ?: "",
+                            totalPrice = document.get("totalPrice")?.toString()?.toDoubleOrNull() ?: 0.0,
+                            recipientName = document.getString("recipientName") ?: "",
+                            address = document.getString("address") ?: "",
+                            phone = document.getString("phone") ?: "",
+                            paymentMethod = document.getString("paymentMethod") ?: "",
+                            status = document.getString("status") ?: "PENDING",
+                            timestamp = document.getTimestamp("timestamp")
+                        )
+                        transactionList.add(transaction)
+                    } catch (e: Exception) {
+                        Log.e("HistoryActivity", "Gagal memproses dokumen ${document.id}: ${e.message}")
+                    }
                 }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    progressBar.visibility = View.GONE
-                    Toast.makeText(this@HistoryActivity, "Gagal memuat riwayat", Toast.LENGTH_SHORT).show()
+
+                if (transactionList.isEmpty()) {
+                    Toast.makeText(this, "Tidak ada riwayat untuk ID Anda", Toast.LENGTH_SHORT).show()
+                } else {
+                    val sortedList = transactionList.sortedByDescending { it.timestamp }
+                    rvHistory.adapter = HistoryAdapter(sortedList)
                 }
             }
-        }
+            .addOnFailureListener { e ->
+                progressBar.visibility = View.GONE
+                Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+            }
     }
 }

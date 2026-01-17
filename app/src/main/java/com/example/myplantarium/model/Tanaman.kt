@@ -1,10 +1,11 @@
 package com.example.myplantarium.model
 
 data class Tanaman(
-    val id_tanaman: Int,
-    val nama: String,
-    val jenis: String,
-    val harga: Double,
-    val stok: Int,
-    val deskripsi_perawatan: String
+    var id_tanaman: String = "",
+    var nama: String = "",
+    var jenis: String = "",
+    var harga: Double = 0.0,
+    var stok: Int = 0,
+    var deskripsi_perawatan: String = "",
+    var imageUrl: String = ""
 )

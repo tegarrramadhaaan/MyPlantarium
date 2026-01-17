@@ -5,9 +5,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.example.myplantarium.api.TransactionHistory
+import java.text.SimpleDateFormat
+import java.util.Locale
 
-class HistoryAdapter(private val transactions: List<TransactionHistory>) : RecyclerView.Adapter<HistoryAdapter.HistoryViewHolder>() {
+class HistoryAdapter(private val transactions: List<Transaction>) : RecyclerView.Adapter<HistoryAdapter.HistoryViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HistoryViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_history, parent, false)
@@ -22,14 +23,20 @@ class HistoryAdapter(private val transactions: List<TransactionHistory>) : Recyc
     override fun getItemCount() = transactions.size
 
     class HistoryViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tvTransactionCode: TextView = itemView.findViewById(R.id.tv_transaction_code)
+        private val tvPlantName: TextView = itemView.findViewById(R.id.tv_transaction_code) // Reusing existing IDs
         private val tvTransactionDate: TextView = itemView.findViewById(R.id.tv_transaction_date)
         private val tvTransactionTotal: TextView = itemView.findViewById(R.id.tv_transaction_total)
 
-        fun bind(transaction: TransactionHistory) {
-            tvTransactionCode.text = "Kode Transaksi: ${transaction.transaction_code}"
-            tvTransactionDate.text = "Tanggal: ${transaction.date}"
-            tvTransactionTotal.text = "Total: Rp ${transaction.total_price}"
+        fun bind(transaction: Transaction) {
+            tvPlantName.text = "Tanaman: ${transaction.plantName}"
+            
+            // Format Tanggal
+            val date = transaction.timestamp?.toDate()
+            val sdf = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
+            val formattedDate = if (date != null) sdf.format(date) else "-"
+            
+            tvTransactionDate.text = "Waktu: $formattedDate"
+            tvTransactionTotal.text = "Total: Rp ${String.format("%,.0f", transaction.totalPrice)} (${transaction.status})"
         }
     }
 }

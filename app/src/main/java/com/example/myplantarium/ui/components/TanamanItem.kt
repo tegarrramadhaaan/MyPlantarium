@@ -13,6 +13,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.rememberAsyncImagePainter
 import com.example.myplantarium.R
 import com.example.myplantarium.model.Tanaman
 
@@ -28,14 +29,28 @@ fun TanamanItem(tanaman: Tanaman, onDetailClick: () -> Unit) {
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_launcher_background), // Placeholder
-                contentDescription = tanaman.nama,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp),
-                contentScale = ContentScale.Crop
-            )
+            // Menampilkan Gambar menggunakan URL (via Coil)
+            if (tanaman.imageUrl.isNotEmpty()) {
+                Image(
+                    painter = rememberAsyncImagePainter(tanaman.imageUrl),
+                    contentDescription = tanaman.nama,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(150.dp),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                // Gambar default jika URL kosong
+                Image(
+                    painter = painterResource(id = R.drawable.ic_launcher_background),
+                    contentDescription = tanaman.nama,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(150.dp),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = tanaman.nama,
@@ -45,7 +60,7 @@ fun TanamanItem(tanaman: Tanaman, onDetailClick: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Rp ${tanaman.harga}",
+                text = "Rp ${String.format("%,.0f", tanaman.harga)}",
                 color = Color.Black
             )
             Spacer(modifier = Modifier.height(8.dp))

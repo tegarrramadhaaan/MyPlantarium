@@ -8,6 +8,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 import com.example.myplantarium.api.ApiClient
 import com.example.myplantarium.api.CartItem
 import com.example.myplantarium.api.CheckoutRequest
@@ -16,17 +17,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class CheckoutActivity : BaseActivity() {
+class CheckoutActivity : AppCompatActivity() {
 
     // Assume cartItems are passed from CartActivity
-    private var cartItems: List<CartItem> = listOf()
+    private var cartItems: ArrayList<CartItem> = arrayListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_checkout)
 
         // Retrieve cart items from intent
-        cartItems = intent.getParcelableArrayListExtra("cart_items") ?: listOf()
+        cartItems = intent.getParcelableArrayListExtra("cart_items") ?: arrayListOf()
 
         val etName = findViewById<EditText>(R.id.et_name)
         val etAddress = findViewById<EditText>(R.id.et_address)
@@ -52,10 +53,10 @@ class CheckoutActivity : BaseActivity() {
             }
 
             val checkoutRequest = CheckoutRequest(
-                user_id = userId,
+                userId = userId,
                 items = cartItems,
-                recipient_name = name,
-                shipping_address = address
+                recipientName = name,
+                shippingAddress = address
             )
 
             // Perform checkout

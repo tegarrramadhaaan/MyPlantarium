@@ -1,22 +1,24 @@
 package com.example.myplantarium
 
-import android.content.Context
-import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.ktx.auth
+import com.google.firebase.ktx.Firebase
 
 class LoginActivity : AppCompatActivity() {
 
-    private lateinit var sharedPreferences: SharedPreferences
+    private lateinit var auth: FirebaseAuth
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        sharedPreferences = getSharedPreferences("login_prefs", Context.MODE_PRIVATE)
+        // Initialize Firebase Auth
+        auth = Firebase.auth
 
         val etEmail = findViewById<EditText>(R.id.et_email)
         val etPassword = findViewById<EditText>(R.id.et_password)
@@ -26,18 +28,27 @@ class LoginActivity : AppCompatActivity() {
             val email = etEmail.text.toString().trim()
             val password = etPassword.text.toString().trim()
 
-            // Simple validation
-            if (email.isNotEmpty() && password.isNotEmpty()) {
-                // Save login state
-                with(sharedPreferences.edit()) {
-                    putBoolean("isLoggedIn", true)
-                    apply()
-                }
-                Toast.makeText(this, "Login Berhasil", Toast.LENGTH_SHORT).show()
-                finish()
-            } else {
+            if (email.isEmpty() || password.isEmpty()) {
                 Toast.makeText(this, "Harap isi semua kolom", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+
+            // GUNAKAN kodingan Firebase ini saja:
+            auth.signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(this) { task ->
+                    if (task.isSuccessful) {
+                        // Sign in success
+                        Toast.makeText(this, "Login Berhasil", Toast.LENGTH_SHORT).show()
+                        finish()
+                    } else {
+                        // If sign in fails, display a message to the user.
+                        Toast.makeText(
+                            baseContext,
+                            "Login Gagal: ${task.exception?.message}",
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
         }
     }
 }

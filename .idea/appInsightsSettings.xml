@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.example.myplantarium" />
+                  <option name="mobileSdkAppId" value="1:368038231614:android:5b0b8dac69ec3317ccdb6f" />
+                  <option name="projectId" value="plantarium-8f943" />
+                  <option name="projectNumber" value="368038231614" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />
