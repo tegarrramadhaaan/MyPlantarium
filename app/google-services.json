@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "368038231614",
+    "project_id": "plantarium-8f943",
+    "storage_bucket": "plantarium-8f943.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:368038231614:android:5b0b8dac69ec3317ccdb6f",
+        "android_client_info": {
+          "package_name": "com.example.myplantarium"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-6rswPnwPhrrdq7o7MdyhL8q7kQgKHa4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
